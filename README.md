@@ -6,7 +6,7 @@ No server, no internet needed. Data stays on the PC it is installed on.
 ## Publish a download button (GitHub)
 1. Create a GitHub repo and push this folder.
 2. Tag a release: `git tag v1.0.0 && git push origin v1.0.0`
-3. GitHub Actions builds `Bryt-Ma-KP-POS-Setup-1.0.0.exe` and attaches it to the Release.
+3. GitHub Actions builds `Bryt-Ma-KP-POS-Setup.exe` and attaches it to the Release.
 4. Link your website/button to: `https://github.com/<you>/<repo>/releases/latest`
 
 ## Build on your own PC instead
@@ -25,3 +25,8 @@ Print hook: `app/index.html` calls `window.brytmaPrint(...)` (one small edit fro
 - If the data is ever lost, the app offers to restore the latest backup on start.
 - Live data is also kept in `%APPDATA%\Bryt Ma & KP POS`. Uninstalling keeps both.
 - Windows may show "Windows protected your PC" (unsigned app): More info > Run anyway.
+
+## Landing page and direct download
+Landing page: `docs/index.html` (served by GitHub Pages from the `/docs` folder).
+Direct download of the newest installer, always:
+`https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases/latest/download/Bryt-Ma-KP-POS-Setup.exe`

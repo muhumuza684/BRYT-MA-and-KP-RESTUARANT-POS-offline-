@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bryt Ma &amp; KP POS: the offline restaurant POS for Uganda</title>
+<meta name="description" content="Bryt Ma &amp; KP POS is a simple point of sale for restaurants and food shops. It works with no internet, prints receipts, controls staff access and keeps your records on your own PC.">
+<link rel="icon" href="icon.png">
+<style>
+:root{--b:#1b3f94;--bd:#12286a;--g:#1fae5b;--gl:#2ecc71;--ink:#14213d;--mut:#5b6785;--bg:#f4f7ff;--card:#fff;--ln:#dfe6f7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--b)}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--bd);text-decoration:none}
+.brand img{width:34px;height:34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:800;text-decoration:none;border:2px solid transparent}
+.btn.g{background:var(--g);color:#fff;box-shadow:0 8px 22px rgba(31,174,91,.35)}.btn.g:hover{background:#17964c}
+.btn.o{border-color:#fff;color:#fff}.btn.o:hover{background:rgba(255,255,255,.12)}
+.btn.sm{padding:8px 16px;font-size:14px}
+.hero{background:linear-gradient(135deg,var(--bd),var(--b) 60%,#2757c9);color:#fff;padding:64px 0 72px;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.tag{display:inline-block;background:rgba(46,204,113,.2);color:#9af0c0;border:1px solid rgba(154,240,192,.4);border-radius:99px;padding:4px 14px;font-size:13px;font-weight:700}
+h1{font-size:clamp(32px,5.2vw,54px);line-height:1.08;margin:14px 0 14px;letter-spacing:-.02em}
+.hero p.l{font-size:18px;color:#d7e2ff;max-width:34em;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.fine{margin-top:14px;font-size:13px;color:#b9c9f3}
+.recwrap{display:grid;place-items:center}
+.rec{background:#fff;color:#111;width:min(300px,100%);padding:22px 20px 30px;font-family:"Courier New",monospace;font-size:13px;border-radius:6px 6px 0 0;transform:rotate(3deg);box-shadow:0 30px 60px rgba(0,0,0,.35);
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.rec h3{margin:0;text-align:center;font-size:19px}.rec .c{text-align:center;font-size:11px;color:#555}
+.rec hr{border:0;border-top:1px dashed #999;margin:9px 0}.rec .r{display:flex;justify-content:space-between}.rec .t{font-weight:700;font-size:15px}
+section{padding:60px 0}
+h2{font-size:clamp(26px,3.6vw,36px);margin:0 0 8px;letter-spacing:-.01em;color:var(--bd)}
+.sub{color:var(--mut);margin:0 0 30px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:22px}
+.card .i{width:46px;height:46px;border-radius:12px;background:#e6edff;display:grid;place-items:center;font-size:24px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mut);font-size:15px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:22px 22px 22px 70px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:20px;width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:grid;place-items:center}
+.step h3{margin:0 0 4px}.step p{margin:0;color:var(--mut);font-size:15px}
+.note{background:#fff8e1;border:1px solid #f1d98a;border-radius:14px;padding:18px 20px;margin-top:22px;font-size:15px}
+.dl{background:linear-gradient(135deg,var(--bd),var(--b));color:#fff;border-radius:22px;padding:42px 28px;text-align:center}
+.dl h2{color:#fff}.dl p{color:#d7e2ff;margin:0 auto 22px;max-width:34em}
+footer{padding:34px 0 44px;text-align:center;color:var(--mut);font-size:14px}
+footer b{color:var(--bd)}
+@media(max-width:820px){.hero .w{grid-template-columns:1fr}.recwrap{order:-1}.rec{transform:rotate(2deg);width:min(260px,100%)}}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <a class="brand" href="#top"><img src="icon.png" alt="">Bryt Ma &amp; KP POS</a>
+ <a class="btn g sm" href="https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases/latest/download/Bryt-Ma-KP-POS-Setup.exe">Download</a>
+</div></header>
+
+<div class="hero" id="top"><div class="w">
+ <div>
+  <span class="tag">Built in Uganda 🇺🇬 · Works with no internet</span>
+  <h1>A simple POS for your restaurant, hotel or food shop.</h1>
+  <p class="l">Take orders, check the receipt before it prints, control who sees your sales, and keep every record on your own computer.</p>
+  <div class="cta">
+   <a class="btn g" href="https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases/latest/download/Bryt-Ma-KP-POS-Setup.exe">⬇ Download for Windows</a>
+   <a class="btn o" href="#features">See what it does</a>
+  </div>
+  <div class="fine">For Windows 10 and 11 (64-bit) · installer about 80 MB · no account needed</div>
+ </div>
+ <div class="recwrap"><div class="rec">
+  <h3>YOUR RESTAURANT</h3><div class="c">Kampala · Tel: 0700 000 000</div><hr>
+  <div class="r"><span>Receipt No.</span><b>0001</b></div>
+  <div class="r"><span>Dine in</span><span>Aisha</span></div><hr>
+  <div class="r"><span>2 x Rolex</span><span>6,000</span></div>
+  <div class="r"><span>1 x Passion juice</span><span>3,000</span></div><hr>
+  <div class="r t"><span>TOTAL</span><span>UGX 9,000</span></div>
+  <div class="r"><span>Paid: MTN MoMo</span><span>9,000</span></div><hr>
+  <div class="c">Thank you, come again!</div>
+  <div class="c" style="margin-top:6px">Built in Uganda by Bright MA and Peter K</div>
+ </div></div>
+</div></div>
+
+<section id="features"><div class="w">
+ <h2>Everything a busy counter needs, nothing it doesn’t</h2>
+ <p class="sub">We kept it simple: three daily screens, and everything else tucked away in Settings.</p>
+ <div class="grid">
+  <div class="card"><div class="i">📴</div><h3>Fully offline</h3><p>No internet, no monthly fees to a server. It runs on the PC and prints to the printer next to it.</p></div>
+  <div class="card"><div class="i">🧾</div><h3>Check, then print</h3><p>See the exact receipt on screen first, fix a mistake, then press OK. Reprint any receipt later.</p></div>
+  <div class="card"><div class="i">🔐</div><h3>Staff and passwords</h3><p>The owner creates positions. A cashier sells but cannot see the week’s sales. Forgot a password? Recover it with your phone number.</p></div>
+  <div class="card"><div class="i">🍽️</div><h3>Your menu, your prices</h3><p>Add meals in seconds, set prices, mark items sold out and build combos. Old receipts keep the price they were sold at.</p></div>
+  <div class="card"><div class="i">📊</div><h3>Reports for the boss</h3><p>Receipts printed, sales per hour, payment mix and best sellers. Download a CSV that opens in Excel.</p></div>
+  <div class="card"><div class="i">📁</div><h3>Records you can find</h3><p>Backups and exports are saved in a folder in Documents, with a shortcut on the Desktop. Move to a new PC by copying it.</p></div>
+  <div class="card"><div class="i">🖨️</div><h3>Any receipt printer</h3><p>58 mm and 80 mm thermal rolls, or A6 to A1 sheets. Choose the printer once and receipts print straight away.</p></div>
+  <div class="card"><div class="i">💵</div><h3>Cash, MoMo and cards</h3><p>Cash, MTN MoMo, Airtel Money and Card, with the change to give calculated for you.</p></div>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+ <h2>Up and running in about 5 minutes</h2>
+ <p class="sub">No technician needed.</p>
+ <div class="steps">
+  <div class="step"><h3>Download</h3><p>Press the green button. One file, about 80 MB.</p></div>
+  <div class="step"><h3>Install</h3><p>Open the file and follow the steps. A shortcut appears on your Desktop.</p></div>
+  <div class="step"><h3>Set up</h3><p>Enter your restaurant name, your own password, your menu and your staff. About 3 minutes.</p></div>
+ </div>
+ <div class="note"><b>Windows may warn you the first time.</b> You will see “Windows protected your PC” because the app is new and not yet signed. Click <b>More info</b>, then <b>Run anyway</b>. This is normal for new software.</div>
+</div></section>
+
+<section style="padding-top:0"><div class="w"><div class="dl">
+ <h2>Ready to try it?</h2>
+ <p>Download Bryt Ma &amp; KP POS and have your first receipt printed today.</p>
+ <a class="btn g" href="https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases/latest/download/Bryt-Ma-KP-POS-Setup.exe">⬇ Download for Windows</a>
+ <div class="fine" style="margin-top:14px"><a style="color:#b9c9f3" href="https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases">All versions</a></div>
+ <div class="fine" style="margin-top:6px">Save your data: use Records and Backup in Settings, and copy the folder to a flash disk now and then.</div>
+</div></div></section>
+
+<footer><div class="w">
+ <p><b>Built in Uganda</b> by Bright MA and Peter K · Bryt Ma Tech &amp; KP Tech</p>
+ <p>Questions? <a href="mailto:peterkirabira209@gmail.com">peterkirabira209@gmail.com</a> · <a href="mailto:brytma616@gmail.com">brytma616@gmail.com</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,16 +1,25 @@
-# Bryt Ma & KP POS
+<p align="center">
+  <img src="docs/icon.png" alt="Bryt Ma & KP POS" width="120">
+</p>
 
-A simple point of sale for restaurants, hotels and food shops. It works without internet,
-prints receipts, controls staff access and keeps records on your own computer.
-Built in Uganda by Bright MA and Peter K.
+<h1 align="center">Bryt Ma & KP POS</h1>
 
-**Download for Windows 10 or 11 (64-bit):**
-https://muhumuza684.github.io/BRYT-MA-and-KP-RESTUARANT-POS-offline-/
+<p align="center">
+  A simple point of sale for restaurants, hotels and food shops.<br>
+  Works offline. Prints receipts. Keeps your records on your own computer.
+</p>
 
-Direct installer link (always the newest version):
-https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases/latest/download/Bryt-Ma-KP-POS-Setup.exe
+<p align="center">
+  <a href="https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases/latest/download/Bryt-Ma-KP-POS-Setup.exe"><b>Download Bryt Ma & KP POS for Windows</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://muhumuza684.github.io/BRYT-MA-and-KP-RESTUARANT-POS-offline-/">More information</a>
+</p>
 
-If Windows says "Windows protected your PC", click More info, then Run anyway.
+<p align="center">
+  <sub>Windows 10 or 11, 64-bit. If Windows says "Windows protected your PC", click More info, then Run anyway.</sub>
+</p>
+
+---
 
 ## For the developers
 
@@ -29,4 +38,6 @@ Publish a new version after making changes:
 
 Local test: `npm install` then `npm start`.
 
-Contact: peterkirabira209@gmail.com, brytma616@gmail.com
+Contact: muhumuzabright26@gmail.com, peterkirabira209@gmail.com
+
+Built in Uganda by Bright MA and Peter K.

@@ -1,7 +1,7 @@
 {
   "name": "brytma-kp-pos",
   "productName": "Bryt Ma & KP POS",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Offline restaurant POS. Built in Uganda by Bright MA and Peter K.",
   "author": "Bryt Ma Tech & KP Tech",
   "main": "main.js",
@@ -27,15 +27,19 @@
       "icon": "build/icon.ico"
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
+      "oneClick": true,
       "perMachine": false,
+      "runAfterFinish": true,
       "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bryt Ma & KP POS",
+      "uninstallDisplayName": "Bryt Ma & KP POS",
       "deleteAppDataOnUninstall": false,
       "artifactName": "Bryt-Ma-KP-POS-Setup.exe",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico"
-    }
+    },
+    "copyright": "Copyright \u00a9 Bryt Ma Tech & KP Tech"
   }
 }

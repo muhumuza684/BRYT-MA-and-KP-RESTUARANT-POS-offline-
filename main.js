@@ -61,7 +61,7 @@ async function offerRestoreIfEmpty() {
 // ---------- Window ----------
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 360, minHeight: 500, title: 'Bryt Ma & KP POS', icon: path.join(__dirname, 'build', 'icon.ico'), autoHideMenuBar: true,
+    width: 1280, height: 800, minWidth: 360, minHeight: 500, show: false, title: 'Bryt Ma & KP POS', icon: path.join(__dirname, 'build', 'icon.ico'), autoHideMenuBar: true,
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#1b3f94', symbolColor: '#ffffff', height: 44 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
   });
@@ -73,6 +73,7 @@ function createWindow() {
     if (i.control && i.key === '-') { win.webContents.setZoomLevel(win.webContents.getZoomLevel() - 0.5); e.preventDefault(); }
     if (i.control && i.key === '0') { win.webContents.setZoomLevel(0); e.preventDefault(); }
   });
+  win.once('ready-to-show', () => { win.maximize(); win.show(); });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
@@ -130,17 +131,6 @@ ipcMain.handle('printers', async () => { try { return (await win.webContents.get
 ipcMain.handle('open-records', () => { ensureFolders(); return shell.openPath(ROOT()); });
 ipcMain.handle('backup-now', () => backupNow());
 
-// One-time Desktop shortcut to the records folder
-function makeDesktopShortcut() {
-  try {
-    const flag = path.join(app.getPath('userData'), 'shortcut-made');
-    if (fs.existsSync(flag)) return;
-    shell.writeShortcutLink(path.join(app.getPath('desktop'), 'Bryt Ma & KP POS - Records.lnk'), 'create',
-      { target: ROOT(), description: 'Bryt Ma & KP POS records, backups and receipts' });
-    fs.writeFileSync(flag, '1');
-  } catch {}
-}
-
 app.setAppUserModelId('tech.brytma.kppos');
-app.whenReady().then(() => { loadCfg(); ensureFolders(); createWindow(); makeDesktopShortcut(); });
+app.whenReady().then(() => { loadCfg(); ensureFolders(); createWindow(); });
 app.on('window-all-closed', () => app.quit());

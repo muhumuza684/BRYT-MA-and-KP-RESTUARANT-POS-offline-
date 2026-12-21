@@ -1,0 +1,86 @@
+// Records live in one SQLite file. Each sale/spending entry is its own row, so a save writes only what changed.
+const fs = require('fs'), path = require('path'), Database = require('better-sqlite3');
+const LISTS = ['orders', 'exp', 'prints', 'closes'];
+const isOrg = k => k === 'sahani.v7' || k.startsWith('sahani.o.');
+const stable = v => JSON.stringify(v, (_k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+let db, file, snaps, cache = new Map();
+
+function open(f) {
+  const d = new Database(f);
+  try {
+    if (d.pragma('quick_check', { simple: true }) !== 'ok') throw new Error('damaged');
+    d.pragma('journal_mode = WAL'); d.pragma('synchronous = FULL');   // survives power cuts
+    d.exec('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT); CREATE TABLE IF NOT EXISTS rows(k TEXT, list TEXT, i INTEGER, v TEXT, PRIMARY KEY(k,list,i))');
+    return d;
+  } catch (e) { d.close(); throw e; }
+}
+const snapshots = () => fs.existsSync(snaps) ? fs.readdirSync(snaps).filter(f => /^pos-.*\.db$/.test(f)).sort() : [];
+
+// Returns a message for the user if a damaged file had to be repaired.
+exports.init = (f, snapDir) => {
+  file = f; snaps = snapDir; cache = new Map();
+  try { db = open(f); return ''; }
+  catch (e) {
+    if (!/damaged|malformed|not a database/i.test(e.message + e.code)) throw e;
+    const tag = Date.now();
+    for (const s of ['', '-wal', '-shm']) if (fs.existsSync(f + s)) fs.renameSync(f + s, `${f}.damaged-${tag}${s}`);
+    for (const n of snapshots().reverse()) {
+      try { fs.copyFileSync(path.join(snaps, n), f); db = open(f); return `The records file was damaged. It was restored from the copy of ${n.slice(4, -3)}. Check the latest sales.`; }
+      catch { fs.rmSync(f, { force: true }); }
+    }
+    db = open(f); return 'The records file was damaged and no database copy was found. Restore a backup when asked.';
+  }
+};
+exports.get = k => {
+  const r = db.prepare('SELECT v FROM kv WHERE k=?').get(k);
+  if (!r) return null;
+  if (!isOrg(k)) return r.v;
+  const o = JSON.parse(r.v), q = db.prepare('SELECT v FROM rows WHERE k=? AND list=? ORDER BY i').pluck();
+  for (const l of LISTS) { const a = q.all(k, l); cache.set(k + l, a); o[l] = a.map(x => JSON.parse(x)); }
+  return JSON.stringify(o);
+};
+function put(k, v, fresh) {
+  let meta = v;
+  if (isOrg(k)) {
+    const o = JSON.parse(v);
+    const up = db.prepare('INSERT OR REPLACE INTO rows VALUES(?,?,?,?)'), cut = db.prepare('DELETE FROM rows WHERE k=? AND list=? AND i>=?');
+    for (const l of LISTS) {
+      const next = (o[l] || []).map(x => JSON.stringify(x)), old = cache.get(k + l);
+      next.forEach((x, i) => { if (!old || old[i] !== x) up.run(k, l, i, x); });
+      if (!old || old.length > next.length) cut.run(k, l, next.length);
+      fresh.push([k + l, next]); delete o[l];
+    }
+    meta = JSON.stringify(o);
+  }
+  db.prepare('INSERT OR REPLACE INTO kv VALUES(?,?)').run(k, meta);
+}
+function write(fn) {   // all or nothing
+  const fresh = [];
+  db.transaction(() => fn(fresh))();
+  for (const [k, a] of fresh) cache.set(k, a);
+}
+exports.set = (k, v) => write(f => put(k, v, f));
+exports.remove = k => { write(() => { db.prepare('DELETE FROM kv WHERE k=?').run(k); db.prepare('DELETE FROM rows WHERE k=?').run(k); }); for (const l of LISTS) cache.delete(k + l); };
+exports.all = () => Object.fromEntries(db.prepare('SELECT k FROM kv').pluck().all().map(k => [k, exports.get(k)]));
+// Copy old records in, then read them back and compare. Any difference cancels the whole copy.
+exports.importAll = data => write(fresh => {
+  for (const [k, v] of Object.entries(data)) {
+    put(k, v, fresh);
+    const want = isOrg(k) ? JSON.parse(v) : v;
+    if (isOrg(k)) for (const l of LISTS) want[l] = want[l] || [];
+    const got = exports.get(k);
+    if (stable(isOrg(k) ? JSON.parse(got) : got) !== stable(want)) throw new Error('Copy check failed for ' + k);
+  }
+});
+// One database copy per day, last 14 days. A copy is checked before it replaces the previous one.
+exports.snapshot = async () => {
+  fs.mkdirSync(snaps, { recursive: true });
+  const to = path.join(snaps, `pos-${new Date().toISOString().slice(0, 10)}.db`), tmp = to + '.tmp';
+  await db.backup(tmp);
+  const c = new Database(tmp); const ok = c.pragma('quick_check', { simple: true }) === 'ok'; c.pragma('journal_mode = DELETE'); c.close();
+  if (!ok) return false;
+  fs.renameSync(tmp, to);
+  const a = snapshots(); while (a.length > 14) fs.unlinkSync(path.join(snaps, a.shift()));
+  return true;
+};
+exports.close = () => db && db.close();

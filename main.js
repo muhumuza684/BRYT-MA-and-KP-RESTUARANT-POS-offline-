@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, ipcMain, shell, dialog, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
+let db = null, dbNote = '';
 
 // ---------- Visible records folder: Documents\Bryt Ma & KP POS ----------
 const ROOT = () => path.join(app.getPath('documents'), 'Bryt Ma & KP POS');
@@ -25,6 +26,7 @@ app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(
 // ---------- Automatic backups of all POS data ----------
 const stamp = () => new Date().toISOString().slice(0, 10);
 async function dump() {
+  if (db) return JSON.stringify(db.all());
   return win.webContents.executeJavaScript('JSON.stringify(Object.fromEntries(Object.entries(localStorage)))');
 }
 async function backupNow() {
@@ -40,7 +42,7 @@ async function backupNow() {
 }
 async function offerRestoreIfEmpty() {
   try {
-    const n = await win.webContents.executeJavaScript('localStorage.length');
+    const n = db ? Object.values(db.all()).filter(v => String(v).includes('"setup":true')).length : await win.webContents.executeJavaScript('localStorage.length');
     if (n > 0 || !fs.existsSync(BACKUPS())) return;
     const files = fs.readdirSync(BACKUPS()).filter(f => f.startsWith('auto-backup-')).sort();
     if (!files.length) return;
@@ -53,13 +55,42 @@ async function offerRestoreIfEmpty() {
     if (r.response !== 0) return;
     const raw = fs.readFileSync(path.join(BACKUPS(), latest), 'utf8');
     await win.webContents.executeJavaScript(
-      `(()=>{const d=JSON.parse(${JSON.stringify(raw)});for(const k in d)localStorage.setItem(k,d[k]);})()`);
+      `(()=>{const d=JSON.parse(${JSON.stringify(raw)}),L=window.brytmaDB&&brytmaDB.ok()?brytmaDB:localStorage;for(const k in d)if(k.startsWith('sahani.'))L.setItem(k,d[k]);})()`);
     win.reload();
+  } catch {}
+}
+
+// ---------- Database ----------
+function openDb() {
+  try {
+    const d = require('./db');
+    ensureFolders();
+    dbNote = d.init(path.join(app.getPath('userData'), 'pos.db'), path.join(BACKUPS(), 'Database'));
+    db = d;
+  } catch (e) { console.error('Database failed to open', e); }
+}
+ipcMain.on('db', (e, op, a, b) => {
+  try {
+    if (op === 'ok') e.returnValue = { v: !!db };
+    else e.returnValue = { v: db[op](a, b) ?? null };
+  } catch (x) { console.error(x); e.returnValue = { v: null, err: String(x.message) }; }
+});
+let warned = 0;
+function upkeep() {
+  if (!db) return;
+  db.snapshot().catch(x => console.error('Snapshot failed', x));
+  try {
+    const s = fs.statfsSync(app.getPath('userData')), free = s.bavail * s.bsize;
+    if (free < 2e9 && Date.now() - warned > 864e5) {
+      warned = Date.now();
+      dialog.showMessageBox(win, { type: 'warning', title: 'Bryt Ma & KP POS', message: 'This computer is almost full.', detail: 'Less than 2 GB is free. Free up space so that sales keep saving.' });
+    }
   } catch {}
 }
 
 // ---------- Window ----------
 function createWindow() {
+  openDb();
   win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 360, minHeight: 500, show: false, title: 'Bryt Ma & KP POS', icon: path.join(__dirname, 'build', 'icon.ico'), autoHideMenuBar: true,
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#1b3f94', symbolColor: '#ffffff', height: 44 },
@@ -87,8 +118,13 @@ function createWindow() {
     item.once('done', (_ev, state) => { if (state === 'completed') shell.showItemInFolder(p); });
   });
 
-  win.webContents.once('did-finish-load', () => { offerRestoreIfEmpty(); });
-  setInterval(backupNow, 5 * 60 * 1000);                 // every 5 minutes
+  win.webContents.once('did-finish-load', async () => {
+    if (dbNote) await dialog.showMessageBox(win, { type: 'warning', title: 'Bryt Ma & KP POS', message: dbNote });
+    await offerRestoreIfEmpty();
+    upkeep();
+  });
+  setInterval(upkeep, 60 * 60 * 1000);
+  setInterval(backupNow, 30 * 60 * 1000);                // readable backup every 30 minutes
   win.on('close', async (e) => {                         // and once more on exit
     if (closing) return;
     e.preventDefault(); closing = true;

@@ -21,12 +21,17 @@
 
 ---
 
+**[User guide](docs/GUIDE.md)** · [Wireframes](https://muhumuza684.github.io/BRYT-MA-and-KP-RESTUARANT-POS-offline-/wireframes.html) · [Clickable demo](https://muhumuza684.github.io/BRYT-MA-and-KP-RESTUARANT-POS-offline-/demo.html)
+
+Records are stored in SQLite, which is built into the app. Nothing else to install.
+
 ## For the developers
 
 | Path | What it is |
 |---|---|
 | `app/index.html` | The POS itself (one file) |
 | `main.js`, `preload.js` | The Windows app wrapper: window, printing, backups |
+| `db.js` | SQLite storage, move of old records, database copies |
 | `build/` | App icon |
 | `docs/` | The landing page (GitHub Pages serves this folder) |
 | `.github/workflows/build.yml` | Builds the installer on GitHub |

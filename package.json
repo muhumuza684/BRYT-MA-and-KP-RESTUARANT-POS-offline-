@@ -1,7 +1,7 @@
 {
   "name": "brytma-kp-pos",
   "productName": "Bryt Ma & KP POS",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "description": "Offline restaurant POS. Built in Uganda by Bright MA and Peter K.",
   "author": "Bryt Ma Tech & KP Tech",
   "main": "main.js",

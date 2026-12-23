@@ -31,18 +31,27 @@ async function dump() {
 }
 async function backupNow() {
   try {
-    const data = await dump();
-    if (!data || data === '{}') return false;
     ensureFolders();
-    fs.writeFileSync(path.join(BACKUPS(), `auto-backup-${stamp()}.json`), data);   // one file per day
-    const files = fs.readdirSync(BACKUPS()).filter(f => f.startsWith('auto-backup-')).sort();
-    while (files.length > 30) fs.unlinkSync(path.join(BACKUPS(), files.shift()));   // keep last 30 days
+    const file = path.join(BACKUPS(), `auto-backup-${stamp()}.json.gz`), tmp = file + '.tmp';   // one file per day
+    const zip = require('zlib').gzipSync;
+    if (db) {   // compress in 1 MB pieces so that a large history never sits in memory at once
+      const fd = fs.openSync(tmp, 'w'); let buf = [], n = 0;
+      const flush = () => { if (n) fs.writeSync(fd, zip(buf.join(''))); buf = []; n = 0; };
+      try { db.stream(s => { buf.push(s); n += s.length; if (n > 1e6) flush(); }); flush(); } finally { fs.closeSync(fd); }
+    } else {
+      const data = await dump();
+      if (!data || data === '{}') return false;
+      fs.writeFileSync(tmp, zip(data));
+    }
+    fs.renameSync(tmp, file);
+    const files = fs.readdirSync(BACKUPS()).filter(f => f.startsWith('auto-backup-') && f.endsWith('.gz')).sort();
+    while (files.length > 14) fs.unlinkSync(path.join(BACKUPS(), files.shift()));   // keep last 30 days
     return true;
   } catch (e) { return false; }
 }
 async function offerRestoreIfEmpty() {
   try {
-    const n = db ? Object.values(db.all()).filter(v => String(v).includes('"setup":true')).length : await win.webContents.executeJavaScript('localStorage.length');
+    const n = db ? Number(db.hasSetup()) : await win.webContents.executeJavaScript('localStorage.length');
     if (n > 0 || !fs.existsSync(BACKUPS())) return;
     const files = fs.readdirSync(BACKUPS()).filter(f => f.startsWith('auto-backup-')).sort();
     if (!files.length) return;
@@ -50,10 +59,12 @@ async function offerRestoreIfEmpty() {
     const r = await dialog.showMessageBox(win, {
       type: 'question', buttons: ['Restore my data', 'Start fresh'], defaultId: 0, cancelId: 1,
       title: 'Bryt Ma & KP POS', message: 'Saved records were found in your Documents folder.',
-      detail: `Restore the latest backup (${latest.replace('auto-backup-', '').replace('.json', '')})?`
+      detail: `Restore the latest backup (${latest.replace('auto-backup-', '').replace(/\.json(\.gz)?$/, '')})?`
     });
     if (r.response !== 0) return;
-    const raw = fs.readFileSync(path.join(BACKUPS(), latest), 'utf8');
+    let buf = fs.readFileSync(path.join(BACKUPS(), latest));
+    if (latest.endsWith('.gz')) buf = require('zlib').gunzipSync(buf);
+    const raw = buf.toString('utf8');
     await win.webContents.executeJavaScript(
       `(()=>{const d=JSON.parse(${JSON.stringify(raw)}),L=window.brytmaDB&&brytmaDB.ok()?brytmaDB:localStorage;for(const k in d)if(k.startsWith('sahani.'))L.setItem(k,d[k]);})()`);
     win.reload();
@@ -75,15 +86,19 @@ ipcMain.on('db', (e, op, a, b) => {
     else e.returnValue = { v: db[op](a, b) ?? null };
   } catch (x) { console.error(x); e.returnValue = { v: null, err: String(x.message) }; }
 });
-let warned = 0;
+let warned = 0, warnedAt = 0;
 function upkeep() {
   if (!db) return;
   db.snapshot().catch(x => console.error('Snapshot failed', x));
   try {
     const s = fs.statfsSync(app.getPath('userData')), free = s.bavail * s.bsize;
-    if (free < 2e9 && Date.now() - warned > 864e5) {
-      warned = Date.now();
-      dialog.showMessageBox(win, { type: 'warning', title: 'Bryt Ma & KP POS', message: 'This computer is almost full.', detail: 'Less than 2 GB is free. Free up space so that sales keep saving.' });
+    // [free space below, hours between reminders, type, title, advice]
+    const level = [[5e8, 1, 'error', 'Free up space now.', 'Less than 500 MB is free. Sales may soon stop saving.'],
+      [2e9, 24, 'warning', 'This computer is almost full.', 'Less than 2 GB is free. Free up space so that sales keep saving.'],
+      [5e9, 168, 'info', 'Space is getting low.', 'Less than 5 GB is free. Clear some space when you can.']].find(x => free < x[0]);
+    if (level && (level[0] !== warnedAt || Date.now() - warned > level[1] * 36e5)) {
+      warned = Date.now(); warnedAt = level[0];
+      dialog.showMessageBox(win, { type: level[2], title: 'Bryt Ma & KP POS', message: level[3], detail: level[4] });
     }
   } catch {}
 }
@@ -165,6 +180,17 @@ ipcMain.handle('cfg-get', () => cfg);
 ipcMain.handle('cfg-set', (_e, c) => { cfg = { ...cfg, ...c }; saveCfg(); return cfg; });
 ipcMain.handle('printers', async () => { try { return (await win.webContents.getPrintersAsync()).map(p => ({ name: p.name, label: p.displayName || p.name })); } catch { return []; } });
 ipcMain.handle('open-records', () => { ensureFolders(); return shell.openPath(ROOT()); });
+ipcMain.handle('storage', () => { const dir = app.getPath('userData'), s = fs.statfsSync(dir); return { used: fs.readdirSync(dir).filter(f => f.startsWith('pos.db')).reduce((n, f) => n + fs.statSync(path.join(dir, f)).size, 0), free: s.bavail * s.bsize }; });
+ipcMain.handle('pdf', async (_e, html, name) => {
+  const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true, javascript: false } });
+  const tmp = path.join(app.getPath('temp'), 'brytma-report.html');
+  try {
+    ensureFolders(); fs.writeFileSync(tmp, html); await pw.loadFile(tmp);
+    const out = path.join(EXPORTS(), `${path.basename(name)}-${Date.now()}.pdf`);
+    fs.writeFileSync(out, await pw.webContents.printToPDF({ pageSize: 'A4', printBackground: true }));
+    shell.showItemInFolder(out); return true;
+  } catch { return false; } finally { pw.destroy(); }
+});
 ipcMain.handle('backup-now', () => backupNow());
 
 app.setAppUserModelId('tech.brytma.kppos');

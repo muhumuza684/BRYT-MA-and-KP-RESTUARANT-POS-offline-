@@ -39,6 +39,29 @@ exports.get = k => {
   for (const l of LISTS) { const a = q.all(k, l); cache.set(k + l, a); o[l] = a.map(x => JSON.parse(x)); }
   return JSON.stringify(o);
 };
+// Like get, but only records newer than `since`; _off says how many older ones stay on disk.
+exports.recent = (k, since) => {
+  const r = db.prepare('SELECT v FROM kv WHERE k=?').get(k);
+  if (!r || !isOrg(k)) return r ? r.v : null;
+  const o = JSON.parse(r.v); o._off = {};
+  for (const l of LISTS) {
+    const got = []; let cut = 0;
+    for (const x of db.prepare('SELECT i,v FROM rows WHERE k=? AND list=? ORDER BY i DESC').iterate(k, l)) {
+      if (JSON.parse(x.v).t < since) { cut = x.i + 1; break; }
+      got.push(x.v);
+    }
+    got.reverse();
+    const a = new Array(cut); for (const v of got) a.push(v);
+    cache.set(k + l, a); o._off[l] = cut; o[l] = got.map(v => JSON.parse(v));
+  }
+  return JSON.stringify(o);
+};
+exports.older = (k, off) => Object.fromEntries(LISTS.map(l => {
+  const a = db.prepare('SELECT v FROM rows WHERE k=? AND list=? AND i<? ORDER BY i').pluck().all(k, l, off[l] || 0), c = cache.get(k + l);
+  if (c) a.forEach((v, i) => { c[i] = v; });
+  return [l, a.map(v => JSON.parse(v))];
+}));
+exports.hasSetup = () => db.prepare('SELECT v FROM kv').pluck().all().some(v => v.includes('"setup":true'));
 function put(k, v, fresh) {
   let meta = v;
   if (isOrg(k)) {
@@ -60,6 +83,35 @@ function write(fn) {   // all or nothing
   for (const [k, a] of fresh) cache.set(k, a);
 }
 exports.set = (k, v) => write(f => put(k, v, f));
+// Save just the changed records of one business, all or nothing.
+exports.patch = (k, { meta, ch }) => write(fresh => {
+  const up = db.prepare('INSERT OR REPLACE INTO rows VALUES(?,?,?,?)'), cut = db.prepare('DELETE FROM rows WHERE k=? AND list=? AND i>=?');
+  for (const l of LISTS) {
+    const a = (cache.get(k + l) || []).slice(0, ch[l].len);
+    for (const [i, x] of ch[l].set) { up.run(k, l, i, x); a[i] = x; }
+    cut.run(k, l, ch[l].len); fresh.push([k + l, a]);
+  }
+  db.prepare('INSERT OR REPLACE INTO kv VALUES(?,?)').run(k, meta);
+});
+// Hand out the full export in small pieces, in the same shape as all().
+exports.stream = out => {
+  let first = true; out('{');
+  for (const { k, v } of db.prepare('SELECT k,v FROM kv').all()) {
+    out((first ? '' : ',') + JSON.stringify(k) + ':'); first = false;
+    if (!k.startsWith('sahani.o.')) { out(JSON.stringify(v)); continue; }
+    const esc = s => JSON.stringify(s).slice(1, -1);
+    out('"' + esc(v.slice(0, -1)));
+    let comma = v.length > 2;
+    for (const l of LISTS) {
+      out(esc((comma ? ',' : '') + JSON.stringify(l) + ':[')); comma = true;
+      let i = 0;
+      for (const r of db.prepare('SELECT v FROM rows WHERE k=? AND list=? ORDER BY i').iterate(k, l)) out(esc((i++ ? ',' : '') + r.v));
+      out(']');
+    }
+    out('}"');
+  }
+  out('}');
+};
 exports.remove = k => { write(() => { db.prepare('DELETE FROM kv WHERE k=?').run(k); db.prepare('DELETE FROM rows WHERE k=?').run(k); }); for (const l of LISTS) cache.delete(k + l); };
 exports.all = () => Object.fromEntries(db.prepare('SELECT k FROM kv').pluck().all().map(k => [k, exports.get(k)]));
 // Copy old records in, then read them back and compare. Any difference cancels the whole copy.
@@ -80,7 +132,7 @@ exports.snapshot = async () => {
   const c = new Database(tmp); const ok = c.pragma('quick_check', { simple: true }) === 'ok'; c.pragma('journal_mode = DELETE'); c.close();
   if (!ok) return false;
   fs.renameSync(tmp, to);
-  const a = snapshots(); while (a.length > 14) fs.unlinkSync(path.join(snaps, a.shift()));
+  const a = snapshots(); while (a.length > 7) fs.unlinkSync(path.join(snaps, a.shift()));
   return true;
 };
 exports.close = () => db && db.close();

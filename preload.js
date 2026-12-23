@@ -4,6 +4,9 @@ contextBridge.exposeInMainWorld('brytmaDB', {
   ok: () => call('ok').v === true,
   getItem: k => call('get', k).v,
   setItem: (k, v) => { const r = call('set', k, v); if (r.err) throw new Error(r.err); },
+  patch: (k, meta, ch) => { const r = call('patch', k, { meta, ch }); if (r.err) throw new Error(r.err); },
+  recent: (k, since) => call('recent', k, since).v,
+  older: (k, off) => { const r = call('older', k, off); if (r.err) throw new Error(r.err); return r.v; },
   removeItem: k => { const r = call('remove', k); if (r.err) throw new Error(r.err); },
   importAll: d => !call('importAll', d).err
 });
@@ -16,5 +19,7 @@ contextBridge.exposeInMainWorld('brytmaApp', {
   setConfig:   (c) => ipcRenderer.invoke('cfg-set', c),
   getPrinters: () => ipcRenderer.invoke('printers'),
   openRecords: () => ipcRenderer.invoke('open-records'),
+  pdf:         (h, n) => ipcRenderer.invoke('pdf', h, n),
+  storage:     () => ipcRenderer.invoke('storage'),
   backupNow:   () => ipcRenderer.invoke('backup-now')
 });

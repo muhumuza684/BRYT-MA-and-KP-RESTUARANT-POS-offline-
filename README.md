@@ -23,6 +23,16 @@
 
 **[User guide](docs/GUIDE.md)** · [Wireframes](https://muhumuza684.github.io/BRYT-MA-and-KP-RESTUARANT-POS-offline-/wireframes.html) · [Clickable demo](https://muhumuza684.github.io/BRYT-MA-and-KP-RESTUARANT-POS-offline-/demo.html)
 
+## What it does
+
+- **Sell:** one receipt can hold many items. Items can have sizes that you name and price yourself.
+- **Sections:** one menu, or separate breakfast, lunch, supper and drinks.
+- **Spend, Analytics and Reports:** reports download as PDF, Word (.doc), Excel (.csv) or Markdown.
+- **Security:** receipt codes, staff positions and passwords.
+- **Languages:** English, Kiswahili, French, German and Chinese. Light and dark mode.
+- **Tools:** calculator, plate profit and cash count, plus a built-in guide.
+- **Records:** the till opens with the last 90 days and loads older records when needed. Automatic backups and low-space warnings.
+
 Records are stored in SQLite, which is built into the app. Nothing else to install.
 
 ## For the developers

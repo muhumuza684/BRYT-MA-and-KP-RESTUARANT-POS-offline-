@@ -31,6 +31,8 @@
 - **Security:** receipt codes, staff positions and passwords.
 - **Languages:** English, Kiswahili, French, German and Chinese. Light and dark mode.
 - **Tools:** calculator, plate profit and cash count, plus a built-in guide.
+- **Make it yours:** stained glass background by default, plus Plain, Glowing lotus, Solar flower and Zebra, with your business name if you like. A welcome message greets staff.
+- **Business calculator:** markup, discount, VAT 18%, bill splitting, change due, cash count and history.
 - **Records:** the till opens with the last 90 days and loads older records when needed. Automatic backups and low-space warnings.
 
 Records are stored in SQLite, which is built into the app. Nothing else to install.

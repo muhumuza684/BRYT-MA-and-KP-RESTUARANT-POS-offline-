@@ -144,6 +144,24 @@ th{border-bottom-width:2px}tr:hover td{background:rgba(27,63,148,.04)}
 .top select.lng{width:auto;background:var(--b);color:#fff;border:2px solid #fff;min-height:36px}.lng option{color:#0d1b3a;background:#fff}
 .lm{justify-self:end}.lm summary{min-height:36px}.lm .ddm{min-width:170px}.lm .ddm button{color:var(--ink);min-height:40px;font-weight:600}.night .lm .ddm button:hover{color:#0d1b3a}
 @media(max-width:820px){.lm .ddm{position:fixed;left:auto;right:10px;top:70px}}
+</style>
+<style>
+#mo>*:has(.tw){width:min(1150px,97vw)!important;max-width:none!important;max-height:96vh}
+.tw{display:grid;grid-template-columns:1.2fr 1.1fr .8fr;gap:16px}.tw h3{margin:4px 0 6px}
+.tw input{width:100%;margin:0 0 6px;min-height:38px}#cx{font-size:24px;text-align:right}
+.tk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tk .btn{min-height:52px;font-size:19px;padding:0}
+.tb,.tc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tb .btn{min-height:36px;padding:4px}.tc input{margin:0}
+#hist{max-height:330px;overflow:auto;margin-bottom:8px}.th{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--ln);color:inherit;padding:5px 2px;cursor:pointer}
+@media(max-width:850px){.tw{grid-template-columns:1fr}}
+.dk .top summary,.dk .top .dd,.dk .top .ddm{-webkit-app-region:no-drag}
+html .top summary.lng{background:#fff!important;color:#1b3f94!important;min-height:46px;min-width:180px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;list-style:none}
+summary.lng::before{content:'🌐'}
+html .ad{background:#1b3f94!important;border:2px solid #ffd43b!important}
+html .ad .ad-h b,html .ad .ad-f b,html .ad .ad-f{color:#fff!important}
+html .ad .ad-tag{background:#ffd43b!important;color:#14275c!important;border:0!important}
+html .ad .ad-i{background:#fff!important}html .ad .ad-i b{color:#14275c!important}html .ad .ad-i small{color:#3b4a75!important}
+html .ad .ad-i .ic{background:#ffd43b!important;color:#14275c!important}html .ad .ad-i svg{stroke:#14275c}
+html .ad .ad-f a{color:#ffd43b!important}
 </style></head><body>
 
 
@@ -216,14 +234,23 @@ return `<h3 style="margin:6px 0 10px">${secOn()?'Each section':'Items by group'}
 return `<div class="card"><h3>${esc(g)}</h3><table><tr><th>Item</th><th class="r">Sold</th><th class="r">Amount</th></tr>${[...new Set(x.map(l=>l.base||l.n))].map(n=>{const y=x.filter(l=>(l.base||l.n)==n),z=[...new Set(y.map(l=>l.size).filter(Boolean))];return `<tr><td><b>${esc(n)}</b></td><td class="r">${cnt(y)}</td><td class="r"><b>${fmt(tot(y))}</b></td></tr>`+z.map(q=>{const w=y.filter(l=>l.size==q);return `<tr><td class="m">&nbsp;&nbsp;${esc(q)}</td><td class="r">${cnt(w)}</td><td class="r">${fmt(tot(w))}</td></tr>`}).join('')}).join('')}<tr><td><b>We made</b></td><td></td><td class="r"><b>${fmt(tot(x))}</b></td></tr>${e.map(v=>`<tr><td class="m">Spent: ${esc(v.n)}</td><td></td><td class="r">${fmt(v.tot)}</td></tr>`).join('')}${secOn()?`<tr><td><b>Left</b></td><td></td><td class="r"><b>${fmt(tot(x)-sp)}</b></td></tr>`:''}</table></div>`}).join('')}</div>`}
 let ASK,CX='';function ask(msg,f){M={t:'ask',msg,f};mr();return true}
 function go(v){if(v=='tools'||v=='guide'){M={t:v};mr()}else{view=v;render()}}
-const guideH=()=>`<h3>Guide</h3>${[['Selling','Tap Sell, tap an item, press Pay, check the receipt.'],['Spending','Tap Spend, fill in the item and price, add it, then save.'],['Connecting a printer','Plug it in, install its Windows driver, choose it in Settings, then print a test.'],['Nothing prints','Check power, paper and cable, then the printer chosen in Settings.'],['Backups','Download a backup and keep it on a flash disk.'],['Forgot password','Press Forgot password and type your saved phone number.']].map(([t,d])=>`<details class="mr"><summary>${t}</summary><p>${d}</p></details>`).join('')}`;
-const toolsH=()=>`<h3>Business calculator</h3><input id="cx" value="${CX}" placeholder="0" oninput="CX=this.value" style="font-size:24px;margin-bottom:8px"><div class="pad" style="grid-template-columns:repeat(4,1fr);max-width:none">${['sin','cos','tan','log','(',')','^','√','7','8','9','/','4','5','6','*','1','2','3','-','0','.','C','+'].map(k=>`<button class="btn" onclick="key('${k}')">${k}</button>`).join('')}</div><button class="btn pri w" style="margin-top:8px" onclick="key('=')">=</button>
-<h3 style="margin-top:14px">Profit on a plate</h3><div class="f"><input id="co" type="number" placeholder="Cost to make"><input id="pr" type="number" placeholder="Selling price"><button class="btn" onclick="const c=+$('co').value,p=+$('pr').value;$('mg').textContent=c>0&&p>0?'Profit '+U(p-c)+' ('+Math.round((p-c)/p*100)+'% of price)':'Enter both amounts'">Work it out</button></div><b id="mg"></b>
-<h3 style="margin-top:14px">Count the cash</h3><div class="f">${[50000,20000,10000,5000,2000,1000].map(n=>`<div><label>${fmt(n)} notes</label><input type="number" min="0" data-n="${n}" oninput="$('ct').textContent=U([...document.querySelectorAll('[data-n]')].reduce((s,e)=>s+e.dataset.n*e.value,0))"></div>`).join('')}</div><h3 id="ct">UGX 0</h3>`;
+const guideH=()=>`<h3>Guide</h3>${[['Changing the background','Open Settings, then Background, and tap a style. Plain gives a clean screen. Tick Show company name to add your name.'],['Selling','Tap Sell, tap an item, press Pay, check the receipt.'],['Spending','Tap Spend, fill in the item and price, add it, then save.'],['Connecting a printer','Plug it in, install its Windows driver, choose it in Settings, then print a test.'],['Nothing prints','Check power, paper and cable, then the printer chosen in Settings.'],['Backups','Download a backup and keep it on a flash disk.'],['Forgot password','Press Forgot password and type your saved phone number.']].map(([t,d])=>`<details class="mr"><summary>${t}</summary><p>${d}</p></details>`).join('')}`;
+const hist=()=>{try{return JSON.parse(localStorage.getItem('sahani.calc'))||[]}catch(e){return[]}};
+const histH=()=>hist().map(h=>`<button class="th" onclick="CX='${h[1]}';$('cx').value=CX">${esc(h[0])} <b>${fmt(+h[1])}</b></button>`).join('')||'<small>No history yet</small>';
+function note(w,r){const h=[[w,String(r)],...hist()].slice(0,50);try{localStorage.setItem('sahani.calc',JSON.stringify(h))}catch(e){}if($('hist'))$('hist').innerHTML=histH()}
+function biz(k){const a=+$('ba').value,b=+$('bb').value;if(!a||(k!='vat'&&k!='unvat'&&!b)){$('mg').textContent='Fill in the boxes first';return}
+const R=x=>+x.toFixed(2),[r,w,m]={profit:()=>[R(b-a),`Cost ${a}, sell ${b}: profit`,`Profit ${U(R(b-a))}, margin ${Math.round((b-a)/b*100)}%`],
+markup:()=>[R(a*(1+b/100)),`${a} + ${b}% markup`],disc:()=>[R(a*(1-b/100)),`${a} − ${b}% discount`],vat:()=>[R(a*1.18),`${a} + VAT 18%`],unvat:()=>[R(a/1.18),`${a} without VAT`],
+split:()=>[Math.ceil(a/b),`${a} split by ${b}`],change:()=>[R(b-a),`Bill ${a}, paid ${b}: change`,b<a?'Still owing '+U(a-b):'']}[k]();
+$('mg').textContent=m||w+' = '+U(r);note(w,r)}
+const toolsH=()=>`<div class="tw"><section><h3>Calculator</h3><input id="cx" value="${CX}" placeholder="0" oninput="CX=this.value" onkeydown="if(event.key=='Enter')key('=')"><div class="tk">${['C','(',')','/','^','√','7','8','9','*','sin','cos','4','5','6','-','tan','log','1','2','3','+','0','00','.','='].map(k=>`<button class="btn ${k=='='?'pri':''}" ${k=='='?'style="grid-column:span 5"':''} onclick="key('${k}')">${k}</button>`).join('')}</div></section>
+<section><h3>Business</h3><input id="ba" type="number" placeholder="Amount / cost / bill"><input id="bb" type="number" placeholder="Selling price / % / people / paid"><div class="tb">${[['profit','Profit & margin'],['markup','Add markup %'],['disc','Discount %'],['vat','Add VAT 18%'],['unvat','Remove VAT'],['split','Split bill'],['change','Change due']].map(([k,l])=>`<button class="btn" onclick="biz('${k}')">${l}</button>`).join('')}</div><b id="mg"></b>
+<h3>Count the cash</h3><div class="tc">${[50000,20000,10000,5000,2000,1000].map(n=>`<input type="number" min="0" placeholder="${fmt(n)} × ?" title="${fmt(n)} notes" data-n="${n}" oninput="$('ct').textContent=U([...document.querySelectorAll('[data-n]')].reduce((s,e)=>s+e.dataset.n*e.value,0))">`).join('')}</div><h3 id="ct">UGX 0</h3></section>
+<section><h3>History</h3><div id="hist">${histH()}</div><button class="btn sm" onclick="try{localStorage.removeItem('sahani.calc')}catch(e){}$('hist').innerHTML=histH()">Clear history</button></section></div>`;
 function calc(s){let i=0;const eat=c=>s.startsWith(c,i)&&(i+=c.length,true),F={sin:v=>Math.sin(v*Math.PI/180),cos:v=>Math.cos(v*Math.PI/180),tan:v=>Math.tan(v*Math.PI/180),log:Math.log10,'√':Math.sqrt};
 const atom=()=>{if(eat('-'))return-atom();for(const f in F)if(eat(f))return F[f](atom());if(eat('(')){const v=sum();eat(')');return v}let n='';while(/[\d.]/.test(s[i]||''))n+=s[i++];return n?+n:NaN},pw=()=>{const v=atom();return eat('^')?v**pw():v},mul=()=>{let v=pw();for(;;){if(eat('*'))v*=pw();else if(eat('/'))v/=pw();else return v}},sum=()=>{let v=mul();for(;;){if(eat('+'))v+=mul();else if(eat('-'))v-=mul();else return v}};
 const v=sum();return i==s.length&&isFinite(v)?String(+v.toFixed(8)):'Error'}
-function key(k){if(CX=='Error')CX='';CX=k=='C'?'':k=='='?calc(CX):CX+k;$('cx').value=CX}
+function key(k){if(CX=='Error')CX='';const was=CX;CX=k=='C'?'':k=='='?calc(CX):CX+k;$('cx').value=CX;if(k=='='&&was&&CX!='Error'&&CX!=was)note(was+' =',CX)}
 
 function repDl(f){const c=document.querySelector('.dlb').nextElementSibling,[a,b]=rng(),name='report-'+a+'-to-'+b,txt=c.innerText;
 const page='<!DOCTYPE html><meta charset="utf-8"><style>body{font:13px sans-serif}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px;text-align:left}</style>'+c.innerHTML;
@@ -345,9 +372,9 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}
 
 /* ---------- home ---------- */
 const homeTiles=()=>[['sell','Sell','Take an order and print the receipt','g','sell'],['spend','Spend','Write down what was bought','b','spend'],['rep','Analytics','Charts of how business is going','n','reports'],['report','Reports','Day, week or month, to download','g','reports']].filter(t=>can(t[4]));
-function home(){const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening',n=S.cart.l.reduce((a,l)=>a+l.q,0),m=S.spl.length,more=[['orders','Orders','orders'],['menu','Menu','menu'],['tools','Tools',1],['guide','Guide',1],['set','Settings',1],['sec','Security',1]].filter(x=>x[2]===1||can(x[2]));
+function home(){const h=new Date().getHours(),g={sw:'Habari',fr:'Salut',de:'Hallo',zh:'你好'}[LANG]||'Hi',n=S.cart.l.reduce((a,l)=>a+l.q,0),m=S.spl.length,more=[['orders','Orders','orders'],['menu','Menu','menu'],['tools','Tools',1],['guide','Guide',1],['set','Settings',1],['sec','Security',1]].filter(x=>x[2]===1||can(x[2]));
 const st=(i,t,v,b)=>`<div class="resume"><span>${ic(i)}${t}</span><button class="btn ${b}" onclick="view='${v}';SC='';render()">Continue</button></div>`;
-return `<h2>${g}, ${esc(me.n)}</h2><p class="m">What would you like to do?</p><div class="hs">${homeTiles().map(([v,t,d,k])=>`<button class="hc" onclick="view='${v}';render()"><span class="bd ${k}">${ic(v=='report'?'orders':v)}</span><span><h3>${t}</h3><p>${d}</p></span></button>`).join('')}</div>${n&&can('sell')?st('sell','Order in progress: '+n+' item'+(n>1?'s':'')+', '+U(cartTot())+'. Saved.','sell','ok'):''}${m&&can('spend')?st('spend','Spending not saved yet: '+m+' item'+(m>1?'s':'')+'.','spend','pri'):''}<div class="more">${more.map(([v,l])=>`<button class="btn" onclick="go('${v}')">${ic(v)}${l}</button>`).join('')}</div><p class="cr2">${CREDIT}</p>`}
+return `<h2>${g}, ${esc(me.n)} 👋</h2><p class="m">What would you like to do?</p><div class="hs">${homeTiles().map(([v,t,d,k])=>`<button class="hc" onclick="view='${v}';render()"><span class="bd ${k}">${ic(v=='report'?'orders':v)}</span><span><h3>${t}</h3><p>${d}</p></span></button>`).join('')}</div>${n&&can('sell')?st('sell','Order in progress: '+n+' item'+(n>1?'s':'')+', '+U(cartTot())+'. Saved.','sell','ok'):''}${m&&can('spend')?st('spend','Spending not saved yet: '+m+' item'+(m>1?'s':'')+'.','spend','pri'):''}<div class="more">${more.map(([v,l])=>`<button class="btn" onclick="go('${v}')">${ic(v)}${l}</button>`).join('')}</div><p class="cr2">${CREDIT}</p>`}
 
 /* ---------- security: one-time receipt codes ---------- */
 const ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -542,7 +569,33 @@ document.addEventListener('click',e=>{const d=document.querySelector('.lm[open]'
 for(const[l,w]of Object.entries({sw:['Vipimo (si lazima)','+ Ongeza kipimo','Jina la kipimo','Bei','Hifadhi'],fr:['Tailles (facultatif)','+ Ajouter une taille','Nom de la taille','Prix','Stockage'],de:['Größen (optional)','+ Größe hinzufügen','Name der Größe','Preis','Speicher'],zh:['规格（可选）','+ 添加规格','规格名称','价格','存储']}))if(T[l])['Sizes (optional)','+ Add size','Size name','Price','Storage'].forEach((k,i)=>T[l][k]=w[i]);
 for(const[l,w]of Object.entries({sw:'+ Ongeza bidhaa yenye vipimo',fr:'+ Article avec tailles',de:'+ Artikel mit Größen',zh:'+ 添加多规格商品'}))if(T[l])T[l]['+ Add item with sizes']=w;
 document.addEventListener('input',e=>{if(!e.target.matches('.qs,.qsp'))return;const p=$('qp'),on=[...document.querySelectorAll('.qs,.qsp')].some(x=>x.value);if(on)p.value='';p.disabled=on;p.placeholder=on?'—':''});
+for(const[l,w]of Object.entries({sw:['Chagua mgahawa','Kila mgahawa una wafanyakazi, menyu, risiti na mauzo yake. Chagua unaofanyia kazi.','+ Mgahawa mpya'],fr:['Choisissez un restaurant','Chaque restaurant a son personnel, son menu, ses reçus et ses ventes. Choisissez celui où vous travaillez.','+ Nouveau restaurant'],de:['Restaurant wählen','Jedes Restaurant hat eigenes Personal, Menü, Belege und Verkäufe. Wählen Sie Ihren Arbeitsplatz.','+ Neues Restaurant'],zh:['选择餐厅','每家餐厅都有自己的员工、菜单、收据和销售记录。请选择您工作的餐厅。','+ 新建餐厅']}))if(T[l])['Choose a restaurant','Each restaurant has its own staff, menu, receipts and sales. Pick the one you are working in.','+ New restaurant'].forEach((k,i)=>T[l][k]=w[i]);
 window.setLang=v=>{if(!S.setup&&W)keepW();LANG=v;localStorage.setItem('sahani.lang',v);document.documentElement.lang=v=='zh'?'zh-CN':v;render();mr()};
 render();
+</script>
+<script>
+/* Background choice (saved per restaurant) and a welcome shown once each time the app opens. */
+const BGS=[['plain','Plain'],['glass','Stained glass'],['lotus','Glowing lotus'],['solar','Solar flower'],['zebra','Zebra']];
+const WEL={en:['Welcome','Thank you for letting us be part of your business. We wish you a good day of work.','Start working','Background','Show company name'],sw:['Karibu','Asante kwa kuturuhusu kuwa sehemu ya biashara yako. Tunakutakia siku njema ya kazi.','Anza kazi','Mandharinyuma','Onyesha jina la biashara'],fr:['Bienvenue','Merci de nous laisser faire partie de votre entreprise. Bonne journée de travail.','Commencer','Arrière-plan','Afficher le nom'],de:['Willkommen','Danke, dass wir Teil Ihres Geschäfts sein dürfen. Einen guten Arbeitstag.','Loslegen','Hintergrund','Firmenname anzeigen'],zh:['欢迎','感谢您让我们成为您事业的一部分。祝您工作愉快。','开始工作','背景','显示公司名称']};
+function bgSvg(k,dark){const turn=(n,f)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${i*360/n})">${f}</g>`).join(''),at=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${c}</g>`,P='M0 0C-18-14-16-42 0-48C16-42 18-14 0 0Z',L='M0 0Q22-24 52-6Q26 16 0 0Z';
+let size=280,op=.2,a='';
+if(k=='glass'){op=dark?.3:.22;a=[['#e53935',50,70],['#fbc02d',140,120],['#fb8c00',225,60]].map(([c,x,y])=>`<path d="M${x} ${y}V270" stroke="#2e7d32" stroke-width="4"/><path transform="translate(${x} ${y+90}) rotate(-20)" d="${L}" fill="#43a047" stroke="#222" stroke-width="2"/>`+at(x,y,.8,turn(6,`<path d="${P}" fill="${c}" stroke="#222" stroke-width="2"/>`)+'<circle r="9" fill="#222"/>')).join('')}
+if(k=='lotus'){op=dark?.45:.3;a=[[80,80,1.3],[205,200,.95]].map(([x,y,s])=>at(x,y,s,[1,.72,.46].map(z=>`<g transform="scale(${z})">${turn(10,`<path d="${P}" fill="#ffd43b22" stroke="#d99a2b" stroke-width="1.5"/>`)}</g>`).join('')+'<circle r="8" fill="#6b4a16"/>')).join('')}
+if(k=='solar'){size=340;op=dark?.3:.18;const c=dark?'#9fb4ff':'#1b3f94';a=`<path d="M170 170V330" stroke="#15803d" stroke-width="7"/><path transform="translate(170 270)" d="${L}" fill="#15803d"/>`+at(170,125,2,turn(8,`<path d="${P}" fill="${c}"/><path d="M0-6V-44M-9-18H9M-10-30H10" stroke="#fff" fill="none"/>`)+`<circle r="10" fill="${c}"/>`)}
+if(k=='zebra'){size=240;op=dark?.08:.1;a=[-1,0,1,2,3,4,5,6].map(i=>{const l=[],r=[];for(let y=0;y<=240;y+=10){const t=y/240*2*Math.PI,x=i*40+18*Math.sin(t+i*Math.PI/3);l.push(x.toFixed(1)+' '+y);r.unshift((x+17+9*Math.sin(2*t+i*Math.PI/3)).toFixed(1)+' '+y)}return`<path d="M${l.concat(r).join('L')}Z" fill="${dark?'#fff':'#000'}"/>`}).join('')}
+return{size,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><g opacity="${op}">${a}</g></svg>`}}
+function bgApply(){let el=$('bgl');if(!el){el=document.createElement('div');el.id='bgl';el.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none';document.body.appendChild(el)}
+const b=S.biz||{},dark=document.documentElement.classList.contains('night'),imgs=[],sizes=[],url=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+if(b.bgName&&b.n){const n=esc(b.n),w=Math.max(260,n.length*22+80);imgs.push(url(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="150"><text x="${w/2}" y="85" text-anchor="middle" transform="rotate(-14 ${w/2} 75)" font-family="Segoe UI,sans-serif" font-size="30" font-weight="800" fill="${dark?'#fff':'#1b3f94'}" opacity=".09">${n}</text></svg>`));sizes.push(w+'px 150px')}
+const style=b.bg||'glass';if(style!='plain'){const g=bgSvg(style,dark);imgs.push(url(g.svg));sizes.push(g.size+'px '+g.size+'px')}
+el.style.backgroundImage=imgs.join(',');el.style.backgroundSize=sizes.join(',')}
+function bgSet(k,v){S.biz[k]=v;save();render()}
+let welcomed=false;
+function extras(){bgApply();const w=WEL[LANG]||WEL.en;
+const main=document.querySelector('main');
+if(me&&view=='set'&&main&&!$('bgc'))main.insertAdjacentHTML('afterbegin',`<div class="card" id="bgc"><h3>${w[3]}</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${BGS.map(([k,l])=>`<button class="btn ${(S.biz.bg||'glass')==k?'pri':''}" onclick="bgSet('bg','${k}')">${l}</button>`).join('')}</div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto" ${S.biz.bgName?'checked':''} onchange="bgSet('bgName',this.checked)">${w[4]}</label></div>`);
+if(me&&!welcomed){welcomed=true;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#050b22b3;padding:16px';o.innerHTML=`<div class="card" style="max-width:460px;text-align:center;padding:32px"><h2>${w[0]}, ${esc(S.biz.n||'')}</h2><p>${w[1]}</p><button class="btn pri">${w[2]}</button></div>`;o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)}}
+const renderBg=render;render=function(){renderBg.apply(this,arguments);extras()};
+extras();
 </script>
 </body></html>

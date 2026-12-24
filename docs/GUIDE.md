@@ -12,6 +12,9 @@
 - **Sizes:** in **Menu**, open an item, press **+ Add size**, then type each name and price.
 - **Reports:** choose Day, Week, Month or Custom, then a download format.
 - **Language and light or dark:** use the buttons at the top.
+- **Calculator:** open **Tools**. Type in the business boxes, then press the button you need. Past results stay in **History**.
+- **Welcome:** a message appears once each time the app opens. Press **Start working**.
+- **Background:** in **Settings**, under **Background**, tap Stained glass (the default), Plain, Glowing lotus, Solar flower or Zebra. Tick **Show company name** to add your business name.
 - **Spend:** add what was bought, then **Save spending**.
 - **Analytics:** sales, spending and net money. Net money is sales minus spending, not accounting profit.
 - **Close** returns you to Home. **Lock** when you leave the till.

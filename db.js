@@ -11,6 +11,8 @@ function open(f) {
     if (d.pragma('quick_check', { simple: true }) !== 'ok') throw new Error('damaged');
     d.pragma('journal_mode = WAL'); d.pragma('synchronous = FULL');   // survives power cuts
     d.exec('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT); CREATE TABLE IF NOT EXISTS rows(k TEXT, list TEXT, i INTEGER, v TEXT, PRIMARY KEY(k,list,i))');
+    d.exec('CREATE TABLE IF NOT EXISTS ops(id TEXT PRIMARY KEY, dev TEXT, k TEXT, t INTEGER, type TEXT, data TEXT); CREATE TABLE IF NOT EXISTS me(dev TEXT); CREATE INDEX IF NOT EXISTS opdata ON ops(type, data); CREATE TABLE IF NOT EXISTS cur(name TEXT PRIMARY KEY, n INTEGER)');
+    if (!d.prepare('SELECT dev FROM me').get()) d.prepare('INSERT INTO me VALUES(?)').run(require('crypto').randomUUID());
     return d;
   } catch (e) { d.close(); throw e; }
 }
@@ -83,8 +85,44 @@ function write(fn) {   // all or nothing
   for (const [k, a] of fresh) cache.set(k, a);
 }
 exports.set = (k, v) => write(f => put(k, v, f));
+// The sync journal: one entry per new or changed record, written in the same transaction as the record.
+function journal(k, meta, ch) {
+  const dev = db.prepare('SELECT dev FROM me').pluck().get(), ins = db.prepare('INSERT INTO ops VALUES(?,?,?,?,?,?)');
+  const seenOp = db.prepare('SELECT 1 FROM ops WHERE type=? AND data=?');   // don't echo what came from another computer
+  const log = (type, data) => seenOp.get(type, data) || ins.run(require('crypto').randomUUID(), dev, k, Date.now(), type, data);
+  for (const l of LISTS) { const old = new Set(cache.get(k + l) || []); for (const [, x] of ch[l].set) if (!old.has(x)) log(l, x); }
+  const prev = db.prepare('SELECT v FROM kv WHERE k=?').pluck().get(k);
+  const a = (prev && JSON.parse(prev).open) || [], b = JSON.parse(meta).open || [];
+  for (const x of b) if (!a.some(y => y.id === x.id)) log('holdPut', JSON.stringify(x));
+  for (const x of a) if (!b.some(y => y.id === x.id)) log('holdDel', JSON.stringify({ id: x.id }));
+}
+// Journal exchange. Entries keep their id, so receiving one twice changes nothing.
+exports.device = () => db.prepare('SELECT dev FROM me').pluck().get();
+exports.opsAfter = (n, dev, mine) => db.prepare(`SELECT rowid AS n,id,dev,k,t,type,data FROM ops WHERE rowid>? AND dev ${mine ? '=' : '<>'} ? ORDER BY rowid LIMIT 500`).all(n, dev);
+exports.receive = ops => write(() => { const ins = db.prepare('INSERT OR IGNORE INTO ops VALUES(?,?,?,?,?,?)'); for (const o of ops) ins.run(o.id, o.dev, o.k, o.t, o.type, o.data); });
+exports.cursor = (name, n) => { if (n !== undefined) db.prepare('INSERT OR REPLACE INTO cur VALUES(?,?)').run(name, n); return db.prepare('SELECT n FROM cur WHERE name=?').pluck().get(name) || 0; };
+// What the main computer shares: menu, staff and business settings, not its own order or counter.
+exports.shared = k => { const v = db.prepare('SELECT v FROM kv WHERE k=?').pluck().get(k); if (!v) return null; const data = JSON.parse(v); for (const f of ['seq', 'cart', 'open', 'gone', 'seen', 'np', 'float']) delete data[f]; return { k, data }; };
+// Put every existing record in the journal, so a computer that joins later gets the history too.
+function fill(k) {
+  const dev = exports.device(), has = db.prepare('SELECT 1 FROM ops WHERE type=? AND data=?'), ins = db.prepare('INSERT INTO ops VALUES(?,?,?,?,?,?)');
+  const log = (type, data) => has.get(type, data) || ins.run(require('crypto').randomUUID(), dev, k, Date.now(), type, data);
+  for (const l of LISTS) for (const v of db.prepare('SELECT v FROM rows WHERE k=? AND list=? ORDER BY i').pluck().all(k, l)) log(l, v);
+  const m = db.prepare('SELECT v FROM kv WHERE k=?').pluck().get(k);
+  for (const b of (m && JSON.parse(m).open) || []) log('holdPut', JSON.stringify(b));
+}
+exports.backfill = k => write(() => fill(k));
+// After a restore or "delete all sales": tell the others to clear, then send what remains.
+exports.reset = k => write(() => {
+  const id = require('crypto').randomUUID();
+  db.prepare('INSERT INTO ops VALUES(?,?,?,?,?,?)').run(id, exports.device(), k, Date.now(), 'reset', '{}');
+  db.prepare('DELETE FROM ops WHERE k=? AND id<>?').run(k, id);
+  fill(k);
+});
+exports.ops = () => db.prepare('SELECT id,dev,k,t,type,data FROM ops ORDER BY rowid').all().map(o => ({ ...o, data: JSON.parse(o.data) }));
 // Save just the changed records of one business, all or nothing.
 exports.patch = (k, { meta, ch }) => write(fresh => {
+  journal(k, meta, ch);
   const up = db.prepare('INSERT OR REPLACE INTO rows VALUES(?,?,?,?)'), cut = db.prepare('DELETE FROM rows WHERE k=? AND list=? AND i>=?');
   for (const l of LISTS) {
     const a = (cache.get(k + l) || []).slice(0, ch[l].len);

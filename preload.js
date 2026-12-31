@@ -23,3 +23,13 @@ contextBridge.exposeInMainWorld('brytmaApp', {
   storage:     () => ipcRenderer.invoke('storage'),
   backupNow:   () => ipcRenderer.invoke('backup-now')
 });
+
+contextBridge.exposeInMainWorld('brytmaSync', {
+  info:    () => ipcRenderer.invoke('sync-info'),
+  main:    k => ipcRenderer.invoke('sync-main', k),
+  join:    (host, code) => ipcRenderer.invoke('sync-join', host, code),
+  reset:   k => ipcRenderer.invoke('sync-reset', k),
+  stop:    () => ipcRenderer.invoke('sync-stop'),
+  applied: n => ipcRenderer.invoke('sync-applied', n),
+  merge:   (state, ops) => ops.reduce(require('./sync').apply, state),
+});

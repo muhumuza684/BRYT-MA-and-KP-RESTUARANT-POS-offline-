@@ -195,5 +195,26 @@ ipcMain.handle('pdf', async (_e, html, name) => {
 ipcMain.handle('backup-now', () => backupNow());
 
 app.setAppUserModelId('tech.brytma.kppos');
-app.whenReady().then(() => { loadCfg(); ensureFolders(); createWindow(); });
+// ---------- Sync between computers ----------
+let sy = { role: 'one' }, server = null, timer = null, shared = null, syState = '';
+const SYF = () => path.join(app.getPath('userData'), 'sync-config.json');
+function startSync() {
+  const net = require('./net'); clearInterval(timer); if (server) server.close(); server = null; shared = null; syState = '';
+  if (!db) return;
+  if (sy.role === 'main') { db.backfill(sy.k); syState = 'Waiting for other computers'; server = net.serve(db, sy.code, 47615, sy.k).on('error', e => { syState = e.message; }); }
+  if (sy.role === 'join') {
+    let busy = false;
+    const tick = async () => { if (busy) return; busy = true; try { const r = await net.sync(db, sy.host, sy.code); shared = r.shared || shared; syState = 'Connected'; } catch (e) { syState = e.message; } busy = false; };
+    timer = setInterval(tick, 3000); tick();
+  }
+}
+const saveSync = x => { sy = x; fs.writeFileSync(SYF(), JSON.stringify(sy)); startSync(); };
+ipcMain.handle('sync-info', () => ({ ...sy, state: syState, shared, ips: Object.values(require('os').networkInterfaces()).flat().filter(a => a.family === 'IPv4' && !a.internal).map(a => a.address), ops: db && sy.role !== 'one' ? db.opsAfter(db.cursor('applied'), db.device(), false) : [] }));
+ipcMain.handle('sync-main', (_e, k) => saveSync({ role: 'main', k, code: sy.code || require('./net').newCode() }));
+ipcMain.handle('sync-join', async (_e, host, code) => { const r = await require('./net').sync(db, host, code); if (!r.shared) throw new Error('That computer is not set as the main one'); saveSync({ role: 'join', host, code }); return r.shared; });
+ipcMain.handle('sync-reset', (_e, k) => { if (sy.role === 'main') db.reset(k); });
+ipcMain.handle('sync-stop', () => saveSync({ role: 'one' }));
+ipcMain.handle('sync-applied', (_e, n) => { db.cursor('applied', n); });
+
+app.whenReady().then(() => { loadCfg(); ensureFolders(); createWindow(); try { sy = JSON.parse(fs.readFileSync(SYF(), 'utf8')); } catch {} startSync(); });
 app.on('window-all-closed', () => app.quit());

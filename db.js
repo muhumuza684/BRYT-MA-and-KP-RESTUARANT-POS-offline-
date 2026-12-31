@@ -98,7 +98,7 @@ exports.stream = out => {
   let first = true; out('{');
   for (const { k, v } of db.prepare('SELECT k,v FROM kv').all()) {
     out((first ? '' : ',') + JSON.stringify(k) + ':'); first = false;
-    if (!k.startsWith('sahani.o.')) { out(JSON.stringify(v)); continue; }
+    if (!isOrg(k)) { out(JSON.stringify(v)); continue; }
     const esc = s => JSON.stringify(s).slice(1, -1);
     out('"' + esc(v.slice(0, -1)));
     let comma = v.length > 2;

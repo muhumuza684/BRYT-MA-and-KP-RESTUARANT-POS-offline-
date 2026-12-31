@@ -148,7 +148,8 @@ function createWindow() {
   });
 }
 
-ipcMain.handle('print-html', async (_e, html) => {
+ipcMain.handle('print-html', async (_e, html, printer) => {
+  const chosen = printer || cfg.printer;      // a section's own printer, else the receipt printer
   const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
   await pw.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
   await new Promise(r => setTimeout(r, 300));
@@ -156,25 +157,25 @@ ipcMain.handle('print-html', async (_e, html) => {
     try {
       ensureFolders();
       const t = new Date(), z = n => String(n).padStart(2, '0');
-      const name = `receipt-${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}${z(t.getSeconds())}.pdf`;
+      const name = `receipt-${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}${z(t.getSeconds())}-${t.getMilliseconds()}-${pw.id}.pdf`;
       fs.writeFileSync(path.join(RECEIPTS(), name), await pw.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true }));
     } catch {}
   };
   // Which printer will really be used? (the chosen one, else the Windows default)
-  let target = cfg.printer;
+  let target = chosen;
   if (!target) { try { const l = await win.webContents.getPrintersAsync(); const d = l.find(p => p.isDefault); target = d ? d.name : ''; } catch { target = ''; } }
   const virtual = /pdf|xps|onenote|fax|document writer/i;       // PDF-type printers always ask for a file name
-  if (cfg.printer === '__PDF__' || !target || virtual.test(target)) {
+  if (chosen === '__PDF__' || !target || virtual.test(target)) {
     await savePdf();
-    if (cfg.printer !== '__PDF__') {
+    if (chosen !== '__PDF__') {
       try { new Notification({ title: 'Bryt Ma & KP POS', body: 'No receipt printer is set up. The receipt was saved as a PDF in Documents\\Bryt Ma & KP POS\\Receipts. Choose your printer in Settings > Receipt & printing.' }).show(); } catch {}
     }
     return pw.close();
   }
   if (cfg.pdfCopy) await savePdf();
   const opts = { silent: cfg.silent, printBackground: true };
-  if (cfg.printer) opts.deviceName = cfg.printer;
-  pw.webContents.print(opts, () => pw.close());
+  if (chosen) opts.deviceName = chosen;
+  return new Promise(res => pw.webContents.print(opts, (ok, reason) => { pw.close(); res({ ok, reason }); }));
 });
 ipcMain.handle('cfg-get', () => cfg);
 ipcMain.handle('cfg-set', (_e, c) => { cfg = { ...cfg, ...c }; saveCfg(); return cfg; });

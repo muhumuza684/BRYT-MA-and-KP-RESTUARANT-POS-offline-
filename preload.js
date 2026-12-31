@@ -10,8 +10,8 @@ contextBridge.exposeInMainWorld('brytmaDB', {
   removeItem: k => { const r = call('remove', k); if (r.err) throw new Error(r.err); },
   importAll: d => !call('importAll', d).err
 });
-contextBridge.exposeInMainWorld('brytmaPrint', (frame) => {
-  try { ipcRenderer.invoke('print-html', '<!doctype html>' + frame.contentDocument.documentElement.outerHTML); }
+contextBridge.exposeInMainWorld('brytmaPrint', (frame, printer) => {
+  try { ipcRenderer.invoke('print-html', '<!doctype html>' + frame.contentDocument.documentElement.outerHTML, printer).then(r => { if (r && r.ok === false && !/cancel/i.test(r.reason || '')) window.postMessage({ brytmaPrint: true }, '*'); }); }
   catch (e) { console.error('Print failed', e); }
 });
 contextBridge.exposeInMainWorld('brytmaApp', {

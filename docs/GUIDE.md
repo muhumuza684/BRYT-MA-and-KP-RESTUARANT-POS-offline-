@@ -1,42 +1,96 @@
-# Bryt Ma & KP POS: user guide
+# Bryt Ma and KP POS quick guide
 
-## Install
-1. Download from https://muhumuza684.github.io/BRYT-MA-and-KP-RESTUARANT-POS-offline-/
-2. Run the installer. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Enter your restaurant name, owner account, menu and staff.
+Version 1.4.0
 
-**You do not need to install SQL or any database.** SQLite is inside the app.
+## Download and install (first time only)
 
-## Daily use
-- **Sell:** tap items, choose payment, check the receipt, press OK to print.
-- **Sizes:** in **Menu**, open an item, press **+ Add size**, then type each name and price.
-- **Reports:** choose Day, Week, Month or Custom, then a download format.
-- **Language and light or dark:** use the buttons at the top.
-- **Calculator:** open **Tools**. Type in the business boxes, then press the button you need. Past results stay in **History**.
-- **Welcome:** a message appears once each time the app opens. Press **Start working**.
-- **Background:** in **Settings**, under **Background**, tap Stained glass (the default), Plain, Glowing lotus, Solar flower or Zebra. Tick **Show company name** to add your business name.
-- **Spend:** add what was bought, then **Save spending**.
-- **Analytics:** sales, spending and net money. Net money is sales minus spending, not accounting profit.
-- **Close** returns you to Home. **Lock** when you leave the till.
+You need a Windows computer and internet for the download. After that the system works offline.
 
-## Stop fake receipts
-1. Press **Security** and type the code on the receipt.
-2. **Genuine:** give the food, then press **Food given**.
-3. **Already served**, **Cancelled** or **Not found:** do not serve.
+1. Open this link: [download Bryt Ma & KP POS](https://github.com/muhumuza684/BRYT-MA-and-KP-RESTUARANT-POS-offline-/releases/latest/download/Bryt-Ma-KP-POS-Setup.exe).
+2. If the browser warns you about the file, choose **Keep**.
+3. Open **Downloads** and double-click **Bryt-Ma-KP-POS-Setup.exe**.
+4. If a blue Windows warning appears, press **More info**, then **Run anyway**.
+5. Wait. It installs, opens by itself and puts an icon on your desktop.
+6. Plug in the receipt printer and switch it on.
 
-Receipts made before version 1.2.0 have no code.
+**Already using an older version?** First download a backup and copy it to a flash disk. Your sales and menu stay. Do not reinstall the old version afterwards.
 
-## Where records are kept
-| What | Where |
-|---|---|
-| Database | `%APPDATA%\\Bryt Ma & KP POS\\pos.db` |
-| Readable backups | `Documents\\Bryt Ma & KP POS\\Backups` |
-| Database copies | `Documents\\Bryt Ma & KP POS\\Backups\\Database` |
+## Set up your restaurant (owner, once)
 
-Records stay on this one computer. The app warns you when free disk space drops below 5 GB, 2 GB and 500 MB. Older records load when you open reports, so a large history can take a few seconds. **Copy the Backups folder to a flash disk every week.** To bring records back, use **Settings, Backup & data, Restore backup** with a .json backup file.
+Press **Next →** after each screen.
 
-## Update
-Close the app, download it again and run the installer. Your records stay.
+1. Choose how your menu is organised, then type the restaurant name and phone number.
+2. Choose how many printers you have.
+3. Type the owner’s name, password and phone number.
+4. Type your menu, one item per line with its price, for example: Rolex, 3000.
+5. Add your staff, each with their own password and phone number.
+6. Press **✓ Open for business**.
 
-## Help
-muhumuzabright26@gmail.com · peterkirabira209@gmail.com
+Then open **Settings → Receipt & printing**, pick your printers and press **Test** or **Test print**.
+
+## Every morning
+
+1. Open **Bryt Ma & KP POS**.
+2. Tap your name, type your password and press **Sign in**.
+3. Count the money in the drawer. This is your **opening float**.
+
+## Sell
+
+1. Tap **Sell**, then tap each item.
+2. Press **Pay & print**.
+3. Choose how the customer pays. For cash, type the money received, then continue.
+4. Check the receipt, then press **✓ OK — print**.
+
+## Customer pays later
+
+1. Add the items and type the table number or name.
+2. Press **Hold bill**.
+3. When they pay, tap their bill under **Held bills**, then **Pay & print**.
+
+To add more food, open the bill, add the items and press **Hold bill** again.
+
+## Mistakes
+
+| Problem | What to do |
+| --- | --- |
+| Wrong item, not yet paid | Press **−** beside it, or **Clear order** |
+| Item already sent on a held bill | Ask the manager to remove it |
+| Wrong sale, already paid | **Orders → Void**, give the reason, manager approves |
+| Need the receipt again | **Orders → Reprint receipt** |
+| Nothing prints | Check power, paper and cable, then reprint from **Orders** |
+
+## Money you spend
+
+1. Tap **Spend**, type the item, quantity and price, then **Add to list**.
+2. Leave **Paid from the cash drawer** ticked only if you used drawer money.
+3. Press **Save spending**.
+
+## End of day (owner or manager)
+
+1. Make sure all held bills are paid.
+2. Tap **Analytics → Download → End of day report**.
+3. Type the opening float and the money you counted.
+4. Press **Print Z-report & save CSV**, then **Lock 🔒**.
+
+## For the owner
+
+| Task | Where |
+| --- | --- |
+| Change prices or add food | **Menu** |
+| Mark food as finished | **Menu**, press **Available** so it shows **Sold out** |
+| Add staff | **Settings → Staff & positions** |
+| Printers, kitchen and bar | **Settings → Receipt & printing** |
+| Closing hour, if you work past midnight | **Settings → Business** |
+| Back up | **Settings → Backup & data → Download backup** |
+
+**Every week**, download a backup and copy it to a flash disk. Keep it away from the computer.
+
+## Forgot your password
+
+Press **Forgot password?** and type your saved phone number. Anyone who knows that number can see the password, so keep it private and change your password after using this. After 5 wrong tries, wait 5 minutes.
+
+## Get help
+
+Send a photo of the screen and say what you pressed.
+
+brytma616@gmail.com · peterkirabira209@gmail.com

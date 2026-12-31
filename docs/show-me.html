@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bryt Ma & KP POS: show me how</title>
+<meta name="claude:search" content="Animated how-to guide for the Bryt Ma & KP restaurant POS. Pick a task and a moving arrow shows which button to press, step by step. Also a point of sale tutorial or walkthrough.">
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--ink:#0d1b3a;--mut:#56648a;--line:#d8dfee;--blue:#1c3f96;--hi:#e8590c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1424;--card:#18203a;--ink:#eef2ff;--mut:#a9b4d4;--line:#2d3960;--blue:#3b63c9;--hi:#ff922b}}
+:root[data-theme=dark]{--bg:#0e1424;--card:#18203a;--ink:#eef2ff;--mut:#a9b4d4;--line:#2d3960;--blue:#3b63c9;--hi:#ff922b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}h1{font-size:22px;margin:4px 0 10px}
+nav,.ctl{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true],.ctl .go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.screen{position:relative;margin:12px 0;border:2px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.bar{background:var(--blue);color:#fff;padding:8px 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 14px 90px}
+.k{border:2px solid var(--line);border-radius:12px;padding:14px 8px;text-align:center;opacity:.55;transition:.3s}
+.k.on{opacity:1;border-color:var(--hi);font-weight:700;animation:p 1.2s infinite}
+@keyframes p{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--hi) 25%,transparent)}}
+#arw{position:absolute;left:0;top:0;width:54px;height:70px;transition:transform .7s ease;pointer-events:none}
+#arw svg{animation:b .9s ease-in-out infinite;display:block}
+@keyframes b{50%{transform:translateY(10px)}}
+.say{background:var(--card);border-left:6px solid var(--hi);border-radius:10px;padding:12px 14px;min-height:88px;font-size:18px}
+.say small{display:block;color:var(--mut);font-size:13px}
+.ctl{margin-top:10px}.ctl button{flex:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Show me how</h1>
+<nav id="tasks"></nav>
+<div class="screen"><div class="bar" id="bar"></div><div class="grid" id="grid"></div>
+<div id="arw" aria-hidden="true"><svg width="54" height="60" viewBox="0 0 54 60"><path d="M27 2 50 30H36v28H18V30H4Z" fill="var(--hi)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
+<div class="say" aria-live="polite"><small id="n"></small><span id="t"></span></div>
+<div class="ctl"><button id="prev">← Back</button><button id="play"></button><button id="next" class="go">Next →</button></div>
+<p style="color:var(--mut);font-size:13px">The pictures are simplified. Your screen looks a little different, but the button names are the ones to look for.</p>
+</main><script>
+// step: [screen title, buttons, index of the one to press, instruction]
+const G={
+'Install':[
+['Web browser',['Download link','Other links'],0,'Open the download link you were sent.'],
+['Downloads',['Bryt-Ma-KP-POS-Setup.exe','Other file'],0,'Double-click the setup file.'],
+['Windows warning',['Don’t run','More info'],1,'If a blue warning appears, press More info.'],
+['Windows warning',['Run anyway','Don’t run'],0,'Press Run anyway. Wait while it installs and opens.']],
+'Set up':[
+['Set up',['Restaurant name','Printers','Next →'],2,'Type the restaurant name, choose your printers, then press Next.'],
+['Owner',['Name','Password','Phone','Next →'],3,'Type the owner’s name, password and phone, then press Next.'],
+['Menu',['Rolex, 3000','Next →'],1,'Type one item and price per line, then press Next.'],
+['Staff',['Add staff','✓ Open for business'],1,'Add your staff, then press Open for business.']],
+'Sell':[
+['Home',['Sell','Spend','Analytics','Reports'],0,'Tap Sell.'],
+['Sell',['Rolex','Soda','Chips','Tea'],0,'Tap each item the customer wants.'],
+['Current order',['Clear order','Pay & print','Hold bill'],1,'Press Pay & print.'],
+['Payment',['Cash','MTN MoMo','Card'],0,'Choose how they pay. For cash, type the money received and continue.'],
+['Check the receipt',['← Change payment','✓ OK — print'],1,'Check it, then press OK — print.']],
+'Hold a bill':[
+['Current order',['Table / name','Pay & print'],0,'Add the items, then type the table number or name.'],
+['Current order',['Pay & print','Hold bill'],1,'Press Hold bill.'],
+['Held bills',['Table 3','Table 5'],0,'When they are ready to pay, tap their bill.'],
+['Current order',['Pay & print','Hold bill'],0,'Press Pay & print.']],
+'Mistakes':[
+['Home',['Sell','Orders','Menu','Tools'],1,'Tap Orders.'],
+['Orders',['Reprint receipt','Kitchen ticket','Void'],2,'Wrong sale? Press Void. To print again, press Reprint receipt.'],
+['Void this sale',['Reason','Manager password','Void this sale'],2,'Give the reason, the manager types the password, then press Void this sale.']],
+'Spend':[
+['Home',['Sell','Spend','Analytics','Reports'],1,'Tap Spend.'],
+['What did you buy?',['Item, quantity, price','Add to list'],1,'Type what you bought, then press Add to list.'],
+['This purchase',['Paid from the cash drawer','Save spending'],1,'Leave the drawer box ticked only for drawer money. Press Save spending.']],
+'End of day':[
+['Home',['Sell','Spend','Analytics','Reports'],2,'Owner or manager: tap Analytics.'],
+['Analytics',['Today','Download ▾'],1,'Press Download.'],
+['Download',['Sales (CSV)','End of day report'],1,'Press End of day report.'],
+['End of day',['Opening float','Money counted','Print Z-report & save CSV'],2,'Type the float and the money counted, then print.'],
+['Top of screen',['Language','Lock 🔒'],1,'Press Lock before you leave.']]};
+const $=id=>document.getElementById(id);let task='Sell',i=0,timer=null;
+function show(){const S=G[task],[h,b,on,t]=S[i];
+$('bar').textContent=h;$('grid').replaceChildren(...b.map((x,k)=>{const d=document.createElement('div');d.className='k'+(k==on?' on':'');d.textContent=x;return d}));
+$('t').textContent=t;$('n').textContent=`${task}: step ${i+1} of ${S.length}`;place();
+document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x.textContent==task));
+$('play').textContent=timer?'❚❚ Pause':'▶ Play'}
+function place(){const k=document.querySelector('.k.on');$('arw').style.transform=`translate(${k.offsetLeft+k.offsetWidth/2-27}px,${k.offsetTop+k.offsetHeight+4}px)`}
+function go(d){const n=G[task].length;i=(i+d+n)%n;show()}
+function stop(){clearInterval(timer);timer=null}
+function play(){stop();timer=setInterval(()=>go(1),3500);show()}
+Object.keys(G).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{task=k;i=0;play()};$('tasks').append(b)});
+$('prev').onclick=()=>{stop();go(-1)};$('next').onclick=()=>{stop();go(1)};$('play').onclick=()=>{if(timer){stop();show()}else play()};
+addEventListener('resize',place);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)show();else play();
+</script></body></html>
